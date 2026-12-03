@@ -1,0 +1,235 @@
+This is a comprehensive specification for a modern AI-powered data analysis platform. I will scaffold the project by providing the core backend architecture (FastAPI + Agent Loop + Tools) and the React frontend structure.
+
+### Project Structure
+```text
+ai-data-analyst/
+├── backend/
+│   ├── main.py            # FastAPI entry point
+│   ├── agent.py           # Claude Agent orchestrator
+│   ├── tools.py           # Tool definitions (SQL, Python, Charts)
+│   ├── sandbox.py         # Code execution logic
+│   └── uploads/           # Temp storage for CSVs
+├── frontend/
+│   ├── src/
+│   │   ├── components/    # Chat, Upload, Visualization components
+│   │   └── App.jsx
+│   └── tailwind.config.js
+└── requirements.txt
+```
+
+---
+
+### 1. Backend: The Agent & Tools
+
+First, let's define the core tools and the agent loop in the backend.
+
+**`backend/tools.py`**
+```python
+import duckdb
+import pandas as pd
+import re
+from typing import Dict, Any
+
+class DataTools:
+    def __init__(self, db_path=":memory:"):
+        self.con = duckdb.connect(db_path)
+
+    def query_database(self, sql: str) -> str:
+        """Executes read-only SQL queries against DuckDB."""
+        # Safety check
+        forbidden = ["DROP", "DELETE", "INSERT", "UPDATE", "ALTER", "TRUNCATE"]
+        if any(cmd in sql.upper() for cmd in forbidden):
+            return "Error: Only SELECT queries are allowed."
+        
+        try:
+            df = self.con.execute(sql).df()
+            return df.to_markdown(index=False)
+        except Exception as e:
+            return f"SQL Error: {str(e)}"
+
+    def generate_chart(self, chart_type: str, data_summary: str, title: str, x: str, y: str) -> Dict[str, Any]:
+        """Returns a Plotly-compatible JSON specification for the frontend."""
+        return {
+            "type": "chart",
+            "spec": {
+                "type": chart_type, # bar, line, scatter
+                "title": title,
+                "x": x,
+                "y": y,
+                "data_summary": data_summary # Hint for the frontend
+            }
+        }
+```
+
+**`backend/agent.py`**
+```python
+import anthropic
+import json
+from tools import DataTools
+
+client = anthropic.Anthropic(api_key="YOUR_CLAUDE_API_KEY")
+
+class AnalysisAgent:
+    def __init__(self, data_tools: DataTools):
+        self.tools = data_tools
+        self.system_prompt = """You are an expert Data Analyst. 
+        You have access to a DuckDB database. 
+        1. Use query_database to get data.
+        2. Use run_code for complex stats.
+        3. Use generate_chart to visualize.
+        Always show your SQL. If an error occurs, correct it and retry."""
+
+    async def run(self, user_question: str, schema_context: str):
+        messages = [{"role": "user", "content": f"Schema:\n{schema_context}\n\nQuestion: {user_question}"}]
+        
+        # Define Claude tools
+        tools_spec = [
+            {
+                "name": "query_database",
+                "description": "Run SQL queries on the data",
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "sql": {"type": "string", "description": "The SQL query to run"}
+                    },
+                    "required": ["sql"]
+                }
+            },
+            # Add other tool specs here...
+        ]
+
+        # Basic Agent Loop
+        for _ in range(5): # Max 5 turns to prevent infinite loops
+            response = client.messages.create(
+                model="claude-3-5-sonnet-20240620",
+                max_tokens=2000,
+                system=self.system_prompt,
+                tools=tools_spec,
+                messages=messages
+            )
+
+            if response.stop_reason == "end_turn":
+                return response.content
+            
+            if response.stop_reason == "tool_use":
+                # Process tool calls and append to messages...
+                # (Implementation details for calling self.tools and looping back)
+                pass
+```
+
+---
+
+### 2. Backend: FastAPI Setup
+
+**`backend/main.py`**
+```python
+from fastapi import FastAPI, UploadFile, File
+from fastapi.middleware.cors import CORSMiddleware
+import pandas as pd
+import duckdb
+from tools import DataTools
+
+app = FastAPI()
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+db_manager = DataTools()
+
+@app.post("/upload")
+async def upload_file(file: UploadFile = File(...)):
+    df = pd.read_csv(file.file)
+    # Register dataframe as a table in DuckDB
+    db_manager.con.register("uploaded_data", df)
+    schema = db_manager.con.execute("DESCRIBE uploaded_data").df().to_string()
+    return {"status": "success", "schema": schema, "table_name": "uploaded_data"}
+
+@app.post("/chat")
+async def chat(payload: dict):
+    # payload: { "message": "...", "schema": "..." }
+    # Run the agent.run loop here
+    return {"answer": "Agent response would go here", "sql": "SELECT ..."}
+```
+
+---
+
+### 3. Frontend: Simple React UI
+
+**`frontend/src/App.jsx`**
+```jsx
+import React, { useState } from 'react';
+
+function App() {
+  const [file, setFile] = useState(null);
+  const [chat, setChat] = useState([]);
+  const [input, setInput] = useState("");
+
+  const handleUpload = async (e) => {
+    const formData = new FormData();
+    formData.append('file', e.target.files[0]);
+    const res = await fetch('http://localhost:8000/upload', { method: 'POST', body: formData });
+    const data = await res.json();
+    setChat([...chat, { role: 'system', content: `File uploaded. Schema detected: ${data.schema}` }]);
+  };
+
+  const askAgent = async () => {
+    const userMsg = { role: 'user', content: input };
+    setChat([...chat, userMsg]);
+    // Call /chat endpoint...
+  };
+
+  return (
+    <div className="flex h-screen bg-gray-50">
+      {/* Sidebar */}
+      <div className="w-64 bg-white border-r p-4">
+        <h2 className="font-bold mb-4">Data Source</h2>
+        <input type="file" onChange={handleUpload} className="text-sm" />
+      </div>
+
+      {/* Main Chat */}
+      <div className="flex-1 flex flex-col">
+        <div className="flex-1 overflow-y-auto p-6 space-y-4">
+          {chat.map((m, i) => (
+            <div key={i} className={`p-4 rounded-lg ${m.role === 'user' ? 'bg-blue-100 ml-auto' : 'bg-white border'}`}>
+              {m.content}
+              {m.sql && <pre className="bg-gray-800 text-green-400 p-2 mt-2 text-xs">{m.sql}</pre>}
+            </div>
+          ))}
+        </div>
+        
+        <div className="p-4 border-t bg-white flex gap-2">
+          <input 
+            value={input} 
+            onChange={(e) => setInput(e.target.value)}
+            className="flex-1 border rounded px-3 py-2" 
+            placeholder="Ask about your data..."
+          />
+          <button onClick={askAgent} className="bg-blue-600 text-white px-4 py-2 rounded">Send</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default App;
+```
+
+---
+
+### 4. Implementation Priorities
+
+To get this running:
+
+1.  **Environment:** 
+    ```bash
+    pip install fastapi uvicorn anthropic duckdb pandas tabulate
+    ```
+2.  **Code Execution Sandbox:** For the `run_code` tool, use `multiprocessing` or a simple `exec()` with a `locals` dictionary containing only the pandas dataframe, but restrict imports to `pandas`, `numpy`, and `scipy`.
+3.  **The Loop:** The most critical part is the recursive function in `agent.py`. Claude sends a `tool_use` request; your code must execute the tool, create a `tool_result` message, and send it back to Claude to get the final interpretation.
+4.  **Formatting:** Use `tabulate` or `df.to_markdown()` when returning data from SQL to Claude—LLMs handle Markdown tables significantly better than raw JSON or CSV strings.
+
+### Key Safety Feature: Read-Only DuckDB
+DuckDB is excellent because it’s fast, but you should ensure the agent cannot perform destructive operations. In addition to string checking, you can use:
+```python
+self.con.execute("SET access_mode='read_only'") # If using a file-based DB
+```
+
+Would you like me to expand on the **Claude Tool Calling loop** logic or the **Python Sandbox** implementation specifically?

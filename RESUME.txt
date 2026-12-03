@@ -1,0 +1,104 @@
+\documentclass[12pt, letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=0.35in]{geometry} % Optimized margins for 1-page fit
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{charter} % Official professional font
+
+% Link Setup
+\hypersetup{colorlinks=true, urlcolor=blue}
+
+% Section formatting
+\titleformat{\section}{\small\bfseries\uppercase}{}{0em}{}[\titlerule]
+\titlespacing*{\section}{0pt}{5pt}{3pt}
+
+\begin{document}
+
+% --- HEADER ---
+\begin{center}
+    {\Huge \textbf{KARANAM SRIVATHSA}} \\
+    \vspace{1pt}
+    \small Hyderabad, India $|$ +91 8341772201 $|$ \href{mailto:srivathsakulkarni22@gmail.com}{srivathsakulkarni22@gmail.com} \\
+    \href{https://github.com/Srivathsa-22}{github.com/Srivathsa-22} $|$ \href{https://linkedin.com/in/k-srivathsa-a142282a5}{linkedin.com/in/k-srivathsa-a142282a5}
+\end{center}
+
+\vspace{-8pt}
+
+% --- SUMMARY ---
+\section{Summary}
+\small Data Science undergraduate (graduating 2027) with hands-on experience in Python, SQL, and LLM orchestration. Skilled in building autonomous AI agents, machine learning pipelines, and full-stack data applications. Expert at performing EDA, feature engineering, and delivering dashboards using Power BI and React.
+
+% --- TECHNICAL SKILLS ---
+\section{Technical Skills}
+\small
+\textbf{Programming:} Python, SQL (PostgreSQL, MySQL, DuckDB), JavaScript (Node.js, React), C \\
+\textbf{AI \& Data Science:} LangChain, Pandas, NumPy, Scikit-learn, Sentence Transformers, EDA, Statistical Analysis \\
+\textbf{Visualization \& BI:} Power BI, Tableau, Microsoft Excel, Plotly, SVG Graphics \\
+\textbf{Tools \& Cloud:} FastAPI, REST APIs, Git, GitHub, MongoDB, AWS (S3, EC2), Docker
+
+% --- PROJECTS ---
+\section{Projects}
+
+% Project 1
+\noindent {\small \textbf{F.R.I.D.A.Y. - Autonomous AI Data Analyst Agent}} \hfill {\footnotesize \textit{Python, Groq, FastAPI, DuckDB, React}}
+\begin{itemize}[noitemsep, topsep=1pt, leftmargin=15pt]
+    \item \small Developed an autonomous agent that converts natural language to DuckDB SQL for conversational data insights.
+    \item \small Built a self-healing pipeline with dynamic fallback across LLMs (Llama 3.3, Mixtral) to ensure high availability.
+    \item \small Designed a React interface with live schema telemetry and holographic SVG chart projections.
+\end{itemize}
+
+% Project 2
+\noindent {\small \textbf{NOVA ESTEEM - NLP Resume Matching System}} \hfill {\footnotesize \textit{Python, Sentence Transformers, FastAPI}}
+\begin{itemize}[noitemsep, topsep=1pt, leftmargin=15pt]
+    \item \small Built a semantic retrieval pipeline using Vector Embeddings to rank resumes against job descriptions.
+    \item \small Developed a FastAPI service providing similarity scores and skill-gap analysis for automated recruitment.
+\end{itemize}
+
+% Project 3
+\noindent {\small \textbf{Customer Shopping Behavior Analysis}} \hfill {\footnotesize \textit{Python, Pandas, PostgreSQL, Power BI}}
+\begin{itemize}[noitemsep, topsep=1pt, leftmargin=15pt]
+    \item \small Analyzed 3,900+ transactions using PostgreSQL to identify high-value customer segments and purchase drivers.
+    \item \small Built an interactive Power BI dashboard for segment-level KPIs to drive targeted marketing decision-making.
+\end{itemize}
+
+% Project 4
+\noindent {\small \textbf{OmniTick - Full Stack Event Ticketing Platform}} \hfill {\footnotesize \textit{React, Node.js, Express.js, MongoDB}}
+\begin{itemize}[noitemsep, topsep=1pt, leftmargin=15pt]
+    \item \small Deployed a full-stack application featuring organizer dashboards, secure authentication, and QR-code check-in.
+\end{itemize}
+
+% Project 5
+\noindent {\small \textbf{Zepto Product Data Analysis}} \hfill {\footnotesize \textit{SQL, MySQL}}
+\begin{itemize}[noitemsep, topsep=1pt, leftmargin=15pt]
+    \item \small Standardized 3,000+ records and applied SQL aggregation to identify category-level pricing and revenue outliers.
+\end{itemize}
+
+% --- EDUCATION ---
+\section{Education}
+\small
+\textbf{B.E. Computer Science (Data Science)} $|$ MVSR Engineering College, Osmania University \hfill \textbf{2023 -- 2027} \\
+CGPA: 7.0/10 \hfill Hyderabad, India \vspace{1pt} \\
+\textbf{Intermediate (MPC)} $|$ Sri Chaitanya Junior Kalasala, TSBIE \hfill \textbf{2021 -- 2023} \\
+Percentage: 91\% \hfill Hyderabad, India \vspace{1pt} \\
+\textbf{Secondary School Certificate (10th)} $|$ Dilsukhnagar High School \hfill \textbf{2021} \\
+CGPA: 9.5/10 \hfill Badangpet, India
+
+% --- CERTIFICATIONS & ACHIEVEMENTS ---
+\section{Certifications \& Experience}
+\small
+\begin{itemize}[noitemsep, topsep=1pt, leftmargin=15pt]
+    \item \textbf{Deloitte Data Analytics Simulation:} Conducted forensic data investigation and built executive-level dashboards.
+    \item \textbf{Tata Data Visualization Simulation:} Processed real-world datasets to build Power BI business summaries.
+    \item \textbf{Google Android Developer Program:} Virtual program focused on mobile app architecture and development.
+    \item \textbf{AWS Cloud Foundations:} Trained in cloud infrastructure, S3 storage, and EC2 management.
+\end{itemize}
+
+% --- ADDITIONAL ---
+\section{Additional Information}
+\small
+\textbf{Strengths:} Problem Solving, Analytical Thinking, Teamwork, Adaptability, Quick Learner. \\
+\textbf{Languages:} English, Telugu, Hindi, Kannada, Marathi.
+
+\end{document}
