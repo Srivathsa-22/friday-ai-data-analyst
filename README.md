@@ -1,4 +1,4 @@
-# 🤖 F.R.I.D.A.Y. — AI Data Analyst Agent
+# 🤖 F.R.I.D.A.Y. - AI Data Analyst Agent
 
 ### From Natural Language to SQL. From Data to Insights.
 
@@ -243,7 +243,7 @@ Open the local URL provided by Vite in your browser.
 
 **Srivathsa Karanam**
 
-Computer Science & Engineering — Data Science
+Computer Science & Engineering - Data Science
 
 [GitHub Profile](https://github.com/Srivathsa-22)
 
